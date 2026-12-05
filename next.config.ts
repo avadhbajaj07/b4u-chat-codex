@@ -69,6 +69,11 @@ const nextConfig: NextConfig = {
   // Harmless outside Docker: `next start` keeps working as before.
   output: "standalone",
 
+  experimental: {
+    // Hostinger's build sandbox blocks TCP between Turbopack and PostCSS workers.
+    turbopackPluginRuntimeStrategy: "workerThreads",
+  },
+
   /**
    * Cross-origin dev access (Next.js 16).
    *
