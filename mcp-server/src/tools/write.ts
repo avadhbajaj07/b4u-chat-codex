@@ -23,7 +23,16 @@ const templateSchema = z
   })
   .describe('Template payload — required when type is "template".');
 
-export function registerWriteTools(server: McpServer, client: WacrmClient): void {
+export function registerWriteTools(
+  server: McpServer,
+  client: WacrmClient,
+  { messages, contacts }: { messages: boolean; contacts: boolean },
+): void {
+  if (messages) registerSendMessage(server, client);
+  if (contacts) registerContactWrites(server, client);
+}
+
+function registerSendMessage(server: McpServer, client: WacrmClient): void {
   server.registerTool(
     'send_message',
     {
@@ -60,7 +69,9 @@ export function registerWriteTools(server: McpServer, client: WacrmClient): void
       return jsonResult(await client.sendMessage(args));
     }),
   );
+}
 
+function registerContactWrites(server: McpServer, client: WacrmClient): void {
   server.registerTool(
     'create_contact',
     {

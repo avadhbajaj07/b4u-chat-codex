@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { B4uBrand } from '@/components/layout/b4u-brand'
 import { getCurrentAccount, UnauthorizedError } from '@/lib/auth/account'
+import { optionalPermissions } from '@/lib/codex/permissions'
 import { readIntent } from '@/lib/codex/oauth'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 
@@ -48,12 +49,23 @@ export default async function ConnectCodex({ searchParams }: {
           <p>An owner or admin can connect this workspace to Codex.</p>
         ) : pending ? (
           <>
-            <p className="text-sm leading-6">Allow Codex to read chats and contacts, update contacts, submit WhatsApp templates to Meta, and send replies and broadcasts for this workspace.</p>
-            <form action="/api/codex/authorize" method="post" className="flex gap-3">
+            <p className="text-sm leading-6">Codex can read this workspace's conversations, contacts, and template status. Choose any additional permissions you want to approve.</p>
+            <form action="/api/codex/authorize" method="post" className="space-y-5">
               <input type="hidden" name="request" value={intent} />
               <input type="hidden" name="workspace" value={ctx.accountId} />
-              <Button type="submit" name="decision" value="allow">Connect workspace</Button>
-              <Button type="submit" name="decision" value="deny" variant="outline">Cancel</Button>
+              <fieldset className="space-y-3">
+                <legend className="mb-2 text-sm font-semibold">Optional permissions</legend>
+                {optionalPermissions.map(permission => (
+                  <label key={permission.scope} className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="permission" value={permission.scope} className="size-4 accent-primary" />
+                    {permission.label}
+                  </label>
+                ))}
+              </fieldset>
+              <div className="flex gap-3">
+                <Button type="submit" name="decision" value="allow">Connect workspace</Button>
+                <Button type="submit" name="decision" value="deny" variant="outline">Cancel</Button>
+              </div>
             </form>
             <p className="text-sm text-muted-foreground">For another workspace, switch to that workspace in b4u.chat and start the connection again in Codex.</p>
           </>

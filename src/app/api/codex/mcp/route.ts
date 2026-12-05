@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { WacrmClient } from '../../../../../mcp-server/src/client'
 import { registerTools } from '../../../../../mcp-server/src/tools/index'
-import { authenticate, origin, oauthError, resourceMetadata, scope, whatsappScopes } from '@/lib/codex/oauth'
+import { authenticate, origin, oauthError, resourceMetadata, scope } from '@/lib/codex/oauth'
 import { codexRestTransport } from '@/lib/codex/rest-transport'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
@@ -32,9 +32,17 @@ async function handle(request: Request) {
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
   const client = new WacrmClient({ baseUrl: origin, apiKey: '' }, codexRestTransport({
     supabase: supabaseAdmin(), accountId: connection.account_id, keyId: connection.id,
-    createdBy: connection.user_id, scopes: whatsappScopes,
+    createdBy: connection.user_id, scopes: connection.scopes,
   }))
-  registerTools(server, client, { baseUrl: origin, apiKey: '', enableWrites: true, enableBroadcasts: true })
+  registerTools(server, client, {
+    baseUrl: origin,
+    apiKey: '',
+    enableWrites: false,
+    enableMessages: connection.scopes.includes('messages:send'),
+    enableContactWrites: connection.scopes.includes('contacts:write'),
+    enableTemplateWrites: connection.scopes.includes('templates:write'),
+    enableBroadcasts: connection.scopes.includes('broadcasts:send'),
+  })
   await server.connect(transport)
   try {
     return await transport.handleRequest(request)
