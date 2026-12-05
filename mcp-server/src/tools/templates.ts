@@ -10,7 +10,7 @@ export function registerTemplateTools(server: McpServer, client: WacrmClient, en
       title: 'List WhatsApp templates',
       description: 'List up to 100 templates for this workspace. Filter by exact name or find templates with APPROVED status before sending.',
       inputSchema: { name: z.string().optional(), status: z.string().optional() },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     },
     handle(async (query) => jsonResult(await client.listTemplates(query))),
   );

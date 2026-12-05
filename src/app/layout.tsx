@@ -21,6 +21,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://b4u.chat"),
   title: {
     default: "b4u.chat",
     template: "%s — b4u.chat",

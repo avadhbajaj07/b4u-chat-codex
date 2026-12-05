@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "b4u-chat",
-  "version": "0.3.3",
-  "description": "Manage your b4u.chat WhatsApp workspace from Codex.",
+  "version": "0.4.0",
+  "description": "Manage WhatsApp conversations, templates, and broadcasts in your connected b4u.chat workspace.",
   "author": {
     "name": "b4u.chat",
     "url": "https://b4u.chat"
@@ -13,10 +13,26 @@
     "com.openai": {
       "interface": {
         "displayName": "b4u.chat",
-        "shortDescription": "Read and reply to WhatsApp, create templates, and launch broadcasts.",
+        "shortDescription": "WhatsApp Business Inbox",
         "developerName": "b4u.chat",
-        "category": "Productivity"
+        "category": "Productivity",
+        "longDescription": "Connect your b4u.chat workspace to read and summarize WhatsApp conversations, reply to customers, submit templates for Meta approval, and launch and track approved-template broadcasts. Sign in to your existing b4u.chat account and approve access to a workspace. Replies and broadcasts require confirmation.",
+        "websiteURL": "https://b4u.chat/codex",
+        "supportURL": "https://b4u.chat/support",
+        "privacyPolicyURL": "https://b4u.chat/privacy",
+        "termsOfServiceURL": "https://b4u.chat/terms",
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
       }
     }
-  }
+  },
+  "keywords": [
+    "WhatsApp Business",
+    "team inbox",
+    "customer support",
+    "follow-ups",
+    "WhatsApp templates",
+    "WhatsApp broadcasts",
+    "campaign reports"
+  ]
 }
