@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   allowedRedirect, authorizationIntent, approvalRedirect, exchange, readIntent, registerClient, resource,
 } from './oauth'
+import { codexLoginDestination } from './login-next'
 
 const database = vi.hoisted(() => ({ from: vi.fn() }))
 vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => database }))
@@ -38,6 +39,34 @@ describe('Codex browser sign-in', () => {
     expect(callback.origin + callback.pathname).toBe(redirect)
     expect(callback.searchParams.get('state')).toBe('client-state')
     params.set('redirect_uri', 'http://localhost:50002/callback')
+    expect(authorizationIntent(params)).toBeNull()
+  })
+
+  it('preserves a long OpenAI review state through login and the callback', () => {
+    const portalRedirect = 'https://chatgpt.com/connector/oauth/review-example'
+    const state = 'openai_platform_oauth_relay__' + Buffer.from(JSON.stringify({
+      target_uri: 'https://platform.openai.com/plugins/manage/' + 'a'.repeat(600),
+    })).toString('base64')
+    expect(state.length).toBeGreaterThan(512)
+
+    const params = new URLSearchParams({
+      response_type: 'code', client_id: registerClient([portalRedirect]), redirect_uri: portalRedirect,
+      state, code_challenge: pkceHash, code_challenge_method: 'S256', scope: 'whatsapp',
+    })
+    const signed = authorizationIntent(params)
+    expect(signed).toBeTruthy()
+    const destination = '/connect/codex?request=' + signed
+    expect(codexLoginDestination(destination)).toBe(destination)
+
+    const pending = readIntent(signed!)
+    expect(pending?.state).toBe(state)
+    const callback = new URL(approvalRedirect(pending!, { code }).headers.get('location')!)
+    expect(callback.origin + callback.pathname).toBe(portalRedirect)
+    expect(callback.searchParams.get('state')).toBe(state)
+
+    params.set('state', 'a'.repeat(1537))
+    expect(authorizationIntent(params)).toBeNull()
+    params.set('state', '')
     expect(authorizationIntent(params)).toBeNull()
   })
 
