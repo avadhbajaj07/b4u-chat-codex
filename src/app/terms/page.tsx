@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, FileText } from 'lucide-react';
 
 export const metadata = {
+  robots: { index: true, follow: true },
+  alternates: { canonical: "/terms" },
   title: 'Terms of Service | b4u.chat WhatsApp Platform',
   description: 'Terms of service for b4u.chat WhatsApp Business API CRM.',
 };

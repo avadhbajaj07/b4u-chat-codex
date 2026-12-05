@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, Shield } from 'lucide-react';
 
 export const metadata = {
+  robots: { index: true, follow: true },
+  alternates: { canonical: "/privacy" },
   title: 'Privacy Policy | b4u.chat WhatsApp Platform',
   description: 'Privacy policy for b4u.chat WhatsApp Business API CRM and Tech Provider solution.',
 };
@@ -23,7 +25,7 @@ export default function PrivacyPage() {
           </div>
           <div>
             <h1 className="text-3xl font-bold text-slate-900">Privacy Policy</h1>
-            <p className="text-sm text-slate-500">Last updated: September 17, 2026</p>
+            <p className="text-sm text-slate-500">Last updated: December 5, 2026</p>
           </div>
         </div>
 
@@ -79,6 +81,12 @@ export default function PrivacyPage() {
             <p>
               Our platform operates as a Meta Tech Provider utilizing Meta&apos;s official WhatsApp Cloud API. By using our platform, message payloads
               are transmitted through Meta Platforms, Inc. servers in accordance with Meta&apos;s Data Policy and WhatsApp Business Terms of Service.
+            </p>
+            <p className="mt-3">
+              When an owner or admin connects the workspace to the b4u.chat plugin and uses a tool, the information needed for
+              that action may be returned to ChatGPT or Codex. Depending on the action, this can include messages, contact details,
+              template content, or campaign delivery data. To stop future plugin access, open Integrations and disconnect the
+              connection. To manage information already included in a ChatGPT or Codex conversation, use the controls in that product.
             </p>
           </section>
 

@@ -16,9 +16,10 @@ import {
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'b4u.chat: Official WhatsApp Business API Platform & CRM',
-  description:
-    'Send bulk WhatsApp campaigns, deploy 24/7 AI chatbots, manage a multi-agent team inbox, and automate customer support with 0% Meta API markup.',
+  title: 'WhatsApp Business Inbox, Templates & Broadcasts',
+  description: 'Read and reply to WhatsApp Business messages, follow up with leads, manage templates, and track broadcasts from b4u.chat.',
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
 };
 
 export default function LandingPage() {
@@ -36,7 +37,7 @@ export default function LandingPage() {
                 b4u<span className="text-indigo-600">.chat</span>
               </span>
               <span className="text-[10px] font-semibold text-emerald-600 tracking-wider uppercase">
-                Official WhatsApp Partner
+                WhatsApp Business Inbox
               </span>
             </div>
           </Link>
@@ -45,6 +46,7 @@ export default function LandingPage() {
             <a href="#features" className="hover:text-indigo-600 transition-colors">
               Features
             </a>
+            <Link href="/codex" className="hover:text-indigo-600 transition-colors">Codex</Link>
             <a href="#pricing" className="hover:text-indigo-600 transition-colors">
               Pricing
             </a>
@@ -358,6 +360,8 @@ export default function LandingPage() {
             <Link href="/terms" className="hover:text-indigo-600 transition-colors">
               Terms of Service
             </Link>
+            <Link href="/support" className="hover:text-indigo-600">Support</Link>
+            <Link href="/codex" className="hover:text-indigo-600">WhatsApp for Codex</Link>
             <Link href="/login" className="hover:text-indigo-600 transition-colors">
               Login
             </Link>

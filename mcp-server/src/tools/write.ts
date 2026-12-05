@@ -53,7 +53,7 @@ export function registerWriteTools(server: McpServer, client: WacrmClient): void
           .optional()
           .describe('Optional id of a message in the same conversation to reply to.'),
       },
-      annotations: { title: 'Send WhatsApp message', readOnlyHint: false, openWorldHint: true },
+      annotations: { title: 'Send WhatsApp message', readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     },
     handle(async ({ confirm, ...args }) => {
       if (!confirm) return errorResult('Confirm the recipient and content with the user before sending.');
@@ -74,7 +74,7 @@ export function registerWriteTools(server: McpServer, client: WacrmClient): void
         company: z.string().optional(),
         tags: z.array(z.string()).optional().describe('Tag names; created if they do not exist.'),
       },
-      annotations: { title: 'Create contact', readOnlyHint: false, openWorldHint: true },
+      annotations: { title: 'Create contact', readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
     handle(async (args) => jsonResult(await client.createContact(args))),
   );
@@ -92,7 +92,7 @@ export function registerWriteTools(server: McpServer, client: WacrmClient): void
         company: z.string().optional(),
         tags: z.array(z.string()).optional().describe('Replaces the contact’s tags.'),
       },
-      annotations: { title: 'Update contact', readOnlyHint: false, openWorldHint: true },
+      annotations: { title: 'Update contact', readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     },
     handle(async ({ id, ...body }) => jsonResult(await client.updateContact(id, body))),
   );
