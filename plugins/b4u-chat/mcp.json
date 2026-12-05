@@ -3,16 +3,7 @@
   "mcpServers": {
     "b4u": {
       "type": "streamable-http",
-      "url": "https://b4u.chat/api/codex/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "oauth",
-            "client": { "mode": "dcr" },
-            "defaultScopes": ["whatsapp"]
-          }
-        }
-      }
+      "url": "https://b4u.chat/api/codex/mcp"
     }
   }
 }
