@@ -3,9 +3,10 @@ import { codexLoginDestination } from '@/lib/codex/login-next'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
-  // The MCP endpoints use OAuth rather than browser session cookies.
+  // The MCP and domain verification endpoints are independent of browser sessions.
   if (request.nextUrl.pathname.startsWith('/api/codex/') ||
-      request.nextUrl.pathname.startsWith('/.well-known/oauth-')) return NextResponse.next()
+      request.nextUrl.pathname.startsWith('/.well-known/oauth-') ||
+      request.nextUrl.pathname === '/.well-known/openai-apps-challenge') return NextResponse.next()
 
   let supabaseResponse = NextResponse.next({ request })
 
