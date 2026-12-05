@@ -8,7 +8,9 @@ import { supabaseAdmin } from '@/lib/flows/admin-client'
 
 export const metadata = {
   title: 'Connect Codex to b4u.chat',
-  referrer: 'no-referrer' as const,
+  // Preserve the Origin header on the same-site approval form while keeping
+  // authorization state out of cross-origin referrers.
+  referrer: 'same-origin' as const,
   robots: { index: false, follow: false },
 }
 
