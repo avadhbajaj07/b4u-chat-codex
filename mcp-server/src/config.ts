@@ -14,6 +14,9 @@ export interface Config {
   baseUrl: string;
   apiKey: string;
   enableWrites: boolean;
+  enableMessages?: boolean;
+  enableContactWrites?: boolean;
+  enableTemplateWrites?: boolean;
   enableBroadcasts: boolean;
 }
 

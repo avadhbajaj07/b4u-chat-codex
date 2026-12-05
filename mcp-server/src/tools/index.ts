@@ -15,10 +15,12 @@ import { registerBroadcastTools } from './broadcast.ts';
 export function registerTools(server: McpServer, client: WacrmClient, config: Config): string[] {
   const enabled: string[] = ['read'];
   registerReadTools(server, client);
-  registerTemplateTools(server, client, config.enableWrites);
+  registerTemplateTools(server, client, config.enableTemplateWrites ?? config.enableWrites);
 
-  if (config.enableWrites) {
-    registerWriteTools(server, client);
+  const messages = config.enableMessages ?? config.enableWrites;
+  const contacts = config.enableContactWrites ?? config.enableWrites;
+  if (messages || contacts) {
+    registerWriteTools(server, client, { messages, contacts });
     enabled.push('write');
   }
 

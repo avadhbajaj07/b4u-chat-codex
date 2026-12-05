@@ -2,6 +2,7 @@ import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from
 import { checkRateLimit } from '@/lib/rate-limit'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import type { ApiScope } from '@/lib/api-keys/scopes'
+import { storedScopes } from '@/lib/codex/permissions'
 
 export const origin = 'https://b4u.chat'
 export const resource = origin + '/api/codex/mcp'
@@ -9,11 +10,6 @@ export const scope = 'whatsapp'
 export const resourceMetadata = origin + '/.well-known/oauth-protected-resource'
 const clock = () => Math.floor(Date.now() / 1000)
 const timestamp = (seconds: number) => new Date((clock() + seconds) * 1000).toISOString()
-
-export const whatsappScopes: ApiScope[] = [
-  'conversations:read', 'messages:read', 'messages:send', 'contacts:read',
-  'contacts:write', 'templates:read', 'templates:write', 'broadcasts:send',
-]
 
 export const protectedMetadata = {
   resource,
@@ -117,11 +113,11 @@ export function approvalRedirect(intent: Intent, result: { code: string } | { er
   return Response.redirect(redirect, 303)
 }
 
-export async function approve(intent: Intent, accountId: string, userId: string) {
+export async function approve(intent: Intent, accountId: string, userId: string, scopes: ApiScope[]) {
   const db = supabaseAdmin()
   const code = opaque()
   const { error } = await db.from('codex_connections').insert({
-    id: intent.id, account_id: accountId, user_id: userId, client_id: intent.client,
+    id: intent.id, account_id: accountId, user_id: userId, client_id: intent.client, scopes,
     redirect_uri: intent.redirect, code_hash: hash(code), code_challenge: intent.challenge,
     code_expires_at: timestamp(120), expires_at: timestamp(60 * 60 * 24 * 90),
   })
@@ -176,10 +172,12 @@ async function isAdmin(userId: string, accountId: string) {
 export async function authenticate(value: string | undefined) {
   if (!value || !credential(value)) return null
   const db = supabaseAdmin()
-  const { data } = await db.from('codex_connections').select('id, account_id, user_id')
+  const { data } = await db.from('codex_connections').select('id, account_id, user_id, scopes')
     .eq('access_hash', hash(value)).gt('access_expires_at', timestamp(0))
     .gt('expires_at', timestamp(0)).maybeSingle()
-  return data && await isAdmin(data.user_id, data.account_id) ? data : null
+  if (!data) return null
+  const scopes = storedScopes(data.scopes)
+  return scopes && await isAdmin(data.user_id, data.account_id) ? { ...data, scopes } : null
 }
 
 export async function revokeClientToken(client: string, token: string) {

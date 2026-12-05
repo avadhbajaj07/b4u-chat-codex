@@ -1,4 +1,5 @@
 import { requireRole, UnauthorizedError, ForbiddenError } from '@/lib/auth/account'
+import { approvedScopes } from '@/lib/codex/permissions'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { approvalRedirect, approve, authorizationIntent, limit, oauthError, origin, readIntent } from '@/lib/codex/oauth'
 
@@ -33,7 +34,9 @@ export async function POST(request: Request) {
     if (action === 'deny') return approvalRedirect(intent, { error: 'access_denied' })
     if (action !== 'allow' || form.get('workspace') !== ctx.accountId) return oauthError('access_denied', 403)
 
-    const code = await approve(intent, ctx.accountId, ctx.userId)
+    const scopes = approvedScopes(form.getAll('permission'))
+    if (!scopes) return oauthError('invalid_scope')
+    const code = await approve(intent, ctx.accountId, ctx.userId, scopes)
     return code ? approvalRedirect(intent, { code }) : approvalRedirect(intent, { error: 'server_error' })
   } catch (error) {
     if (error instanceof UnauthorizedError || error instanceof ForbiddenError) {
