@@ -15,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { codexLoginDestination } from '@/lib/codex/login-next';
 import { B4uBrand } from '@/components/layout/b4u-brand';
 
 // `useSearchParams` opts the component out of static prerendering
@@ -36,6 +37,7 @@ function LoginPageInner() {
   // account. After a successful sign-in we send them to the join
   // page to accept rather than to /dashboard.
   const inviteToken = searchParams.get('invite');
+  const codexNext = codexLoginDestination(searchParams.get('next'));
   const t = useTranslations('LoginPage');
 
   const [email, setEmail] = useState('');
@@ -70,14 +72,17 @@ function LoginPageInner() {
     // reload the invite-accept flow already uses in join/[token].
     const destination = inviteToken
       ? `/join/${encodeURIComponent(inviteToken)}`
-      : '/dashboard';
+      : codexNext ?? '/dashboard';
     window.location.href = destination;
   };
 
   const handleFacebookLogin = async () => {
     setError(null);
     setLoading(true);
-    const redirectTo = `${window.location.origin}/auth/callback${inviteToken ? `?next=/join/${encodeURIComponent(inviteToken)}` : ''}`;
+    const callback = new URL('/auth/callback', window.location.origin);
+    const next = inviteToken ? `/join/${encodeURIComponent(inviteToken)}` : codexNext;
+    if (next) callback.searchParams.set('next', next);
+    const redirectTo = callback.toString();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "facebook",
       options: {

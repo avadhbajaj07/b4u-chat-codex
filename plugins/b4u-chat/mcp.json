@@ -2,10 +2,17 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "b4u": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["${PLUGIN_ROOT}/start.mjs"],
-      "cwd": "${PLUGIN_ROOT}"
+      "type": "streamable-http",
+      "url": "https://b4u.chat/api/codex/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": { "mode": "dcr" },
+            "defaultScopes": ["whatsapp"]
+          }
+        }
+      }
     }
   }
 }
