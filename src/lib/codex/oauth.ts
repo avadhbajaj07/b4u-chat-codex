@@ -7,6 +7,9 @@ import { storedScopes } from '@/lib/codex/permissions'
 export const origin = 'https://b4u.chat'
 export const resource = origin + '/api/codex/mcp'
 export const scope = 'whatsapp'
+// The OpenAI review portal includes relay metadata in state. Bound its JSON
+// size so the signed consent request still fits in the login redirect.
+const maxStateJsonBytes = 1536
 export const resourceMetadata = origin + '/.well-known/oauth-protected-resource'
 const clock = () => Math.floor(Date.now() / 1000)
 const timestamp = (seconds: number) => new Date((clock() + seconds) * 1000).toISOString()
@@ -88,7 +91,8 @@ export function authorizationIntent(params: URLSearchParams) {
   const challenge = params.get('code_challenge') ?? ''
   const requestedResource = params.get('resource')
   const requestedScope = params.get('scope')
-  if (!allowedRedirect(redirect) || !validClient(client, redirect) || !state || state.length > 512 ||
+  if (!allowedRedirect(redirect) || !validClient(client, redirect) || !state ||
+      Buffer.byteLength(JSON.stringify(state)) > maxStateJsonBytes ||
       params.get('response_type') !== 'code' || params.get('code_challenge_method') !== 'S256' ||
       !/^[A-Za-z0-9_-]{43}$/.test(challenge) ||
       (requestedResource !== null && requestedResource !== resource) ||
