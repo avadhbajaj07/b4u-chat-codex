@@ -10,7 +10,7 @@
 // ============================================================
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { WacrmApiError } from '../client.js';
+import { WacrmApiError } from '../client.ts';
 
 export function jsonResult(payload: unknown): CallToolResult {
   return {

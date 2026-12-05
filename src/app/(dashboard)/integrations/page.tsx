@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WhatsAppShareTools } from "@/components/integrations/whatsapp-share-tools";
-import { ArrowUpRight, Download, KeyRound, Plug, Table2, Terminal } from "lucide-react";
+import { ArrowUpRight, KeyRound, Plug, Table2, Terminal } from "lucide-react";
 
 export const metadata: Metadata = { title: "Integrations" };
-
-const codexConfig = `[mcp_servers.b4u]
-command = "node"
-args = ["/absolute/path/to/b4u.chat/mcp-server/dist/index.js"]
-env_vars = ["WACRM_BASE_URL", "WACRM_API_KEY", "WACRM_ENABLE_WRITES", "WACRM_ENABLE_BROADCASTS"]
-`;
 
 const workspaceIntegrations = [
   {
@@ -72,21 +66,13 @@ export default function IntegrationsPage() {
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
           Read incoming messages, reply, submit text templates to Meta, and send approved-template broadcasts from Codex.
         </p>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6">
-          <li>Create a dedicated key in <Link href="/settings?tab=api" className="font-medium text-primary underline">API key settings</Link>. A workspace admin or owner can create a separate key for each client and grant the permissions needed for that client.</li>
-          <li>For manual MCP setup with Node.js 20 or newer, run <code>npm ci --prefix mcp-server</code> and <code>npm run build --prefix mcp-server</code>.</li>
-          <li>Set <code>WACRM_BASE_URL</code> to your b4u.chat instance URL and <code>WACRM_API_KEY</code> to the key in the environment that launches Codex. Set <code>WACRM_ENABLE_WRITES</code> and <code>WACRM_ENABLE_BROADCASTS</code> to <code>true</code> to enable those actions.</li>
-          <li>Replace the placeholder path and add the configuration to Codex’s <code>config.toml</code>. Run <code>whoami</code> to confirm the workspace and key permissions.</li>
-        </ol>
-        <pre aria-label="Codex MCP configuration" className="mt-4 overflow-x-auto rounded-xl border bg-muted/60 p-4 text-xs leading-5"><code>{codexConfig}</code></pre>
-        <a
-          download="b4u-codex-mcp.toml"
-          href={`data:application/toml;charset=utf-8,${encodeURIComponent(codexConfig)}`}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <Download aria-hidden="true" className="size-4" />
-          Download Codex configuration template
-        </a>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          Open the b4u.chat plugin in Codex, choose Connect, and approve your workspace using your existing b4u.chat login.
+        </p>
+        <Link href="/connect/codex" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+          Manage Codex connections
+          <ArrowUpRight aria-hidden="true" className="size-4" />
+        </Link>
       </section>
     </div>
   );

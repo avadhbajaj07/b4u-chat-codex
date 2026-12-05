@@ -14,10 +14,10 @@
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { loadConfig } from './config.js';
-import { WacrmClient } from './client.js';
-import { registerTools } from './tools/index.js';
-import { registerIdentityTool } from './tools/read.js';
+import { loadConfig } from './config.ts';
+import { WacrmClient } from './client.ts';
+import { registerTools } from './tools/index.ts';
+import { registerIdentityTool } from './tools/read.ts';
 
 // package.json version, kept in sync manually with the manifest.
 const VERSION = '0.1.0';

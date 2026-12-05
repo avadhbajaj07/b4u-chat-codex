@@ -9,8 +9,8 @@
 
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { WacrmClient } from '../client.js';
-import { handle, jsonResult } from './shared.js';
+import type { WacrmClient } from '../client.ts';
+import { handle, jsonResult } from './shared.ts';
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: true } as const;
 

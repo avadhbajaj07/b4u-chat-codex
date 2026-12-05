@@ -7,7 +7,7 @@
 // cleanly. Nothing here knows about MCP — it's just the CRM API.
 // ============================================================
 
-import type { Config } from './config.js';
+import type { Config } from './config.ts';
 
 /** A structured error from the wacrm API envelope (`{ error: { code, message } }`). */
 export class WacrmApiError extends Error {
@@ -31,7 +31,7 @@ export class WacrmClient {
   private readonly baseUrl: string;
   private readonly apiKey: string;
 
-  constructor(config: Pick<Config, 'baseUrl' | 'apiKey'>) {
+  constructor(config: Pick<Config, 'baseUrl' | 'apiKey'>, private readonly requestFetch: typeof fetch = fetch) {
     this.baseUrl = config.baseUrl;
     this.apiKey = config.apiKey;
   }
@@ -60,7 +60,7 @@ export class WacrmClient {
 
     let res: Response;
     try {
-      res = await fetch(url, {
+      res = await this.requestFetch(url, {
         method,
         headers,
         body: options.body !== undefined ? JSON.stringify(options.body) : undefined,

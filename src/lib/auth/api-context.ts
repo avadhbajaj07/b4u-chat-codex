@@ -51,6 +51,13 @@ export interface ApiKeyContext {
   createdBy: string | null;
 }
 
+const codexRequests = new WeakMap<Request, ApiKeyContext>();
+
+/** Contains only requests created in-process by the authenticated Codex tool transport. */
+export function bindCodexApiRequest(request: Request, context: Omit<ApiKeyContext, 'authType'>) {
+  codexRequests.set(request, { authType: 'api_key', ...context });
+}
+
 /**
  * Extract the bearer token from the `Authorization` header.
  * Tolerates the `Bearer ` prefix being absent (some clients send the
@@ -81,6 +88,15 @@ export async function requireApiKey(
   request: Request,
   scope?: ApiScope
 ): Promise<ApiKeyContext> {
+  const codex = codexRequests.get(request);
+  if (codex) {
+    const limit = checkRateLimit(`codex-tools:${codex.keyId}`, RATE_LIMITS.publicApi);
+    if (!limit.success) throw rateLimited(limit);
+    if (scope && !hasScope(codex.scopes, scope)) {
+      throw forbidden(`This Codex connection is missing the '${scope}' scope`);
+    }
+    return codex;
+  }
   const presented = extractKey(request);
   if (!presented || !looksLikeApiKey(presented)) {
     throw unauthorized();
