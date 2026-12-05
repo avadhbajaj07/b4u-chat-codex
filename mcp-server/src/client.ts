@@ -167,6 +167,14 @@ export class WacrmClient {
     return this.list(`/conversations/${encodeURIComponent(id)}/messages`, query);
   }
 
+  listTemplates(query: { name?: string; status?: string }): Promise<{ data: unknown }> {
+    return this.request('GET', '/templates', { query });
+  }
+
+  createTemplate(body: unknown): Promise<{ data: unknown }> {
+    return this.request('POST', '/templates', { body });
+  }
+
   // --- Broadcasts ---------------------------------------------------
 
   sendBroadcast(body: unknown): Promise<{ data: unknown }> {

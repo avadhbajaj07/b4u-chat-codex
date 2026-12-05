@@ -14,7 +14,7 @@ import { handle, jsonResult } from './shared.js';
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: true } as const;
 
-export function registerReadTools(server: McpServer, client: WacrmClient): void {
+export function registerIdentityTool(server: McpServer, client: WacrmClient): void {
   server.registerTool(
     'whoami',
     {
@@ -26,6 +26,10 @@ export function registerReadTools(server: McpServer, client: WacrmClient): void 
     },
     handle(async () => jsonResult(await client.me())),
   );
+}
+
+export function registerReadTools(server: McpServer, client: WacrmClient): void {
+  registerIdentityTool(server, client);
 
   server.registerTool(
     'list_contacts',

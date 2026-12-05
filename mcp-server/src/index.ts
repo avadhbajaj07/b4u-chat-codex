@@ -17,6 +17,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { loadConfig } from './config.js';
 import { WacrmClient } from './client.js';
 import { registerTools } from './tools/index.js';
+import { registerIdentityTool } from './tools/read.js';
 
 // package.json version, kept in sync manually with the manifest.
 const VERSION = '0.1.0';
@@ -26,7 +27,9 @@ async function main(): Promise<void> {
   const client = new WacrmClient(config);
 
   const server = new McpServer({ name: 'wacrm-mcp', version: VERSION });
-  const groups = registerTools(server, client, config);
+  const identityOnly = process.argv.includes('--identity-only');
+  if (identityOnly) registerIdentityTool(server, client);
+  const groups = identityOnly ? ['identity'] : registerTools(server, client, config);
 
   const transport = new StdioServerTransport();
   await server.connect(transport);
