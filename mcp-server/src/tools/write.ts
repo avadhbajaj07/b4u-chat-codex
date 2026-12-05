@@ -10,7 +10,7 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { WacrmClient } from '../client.js';
-import { handle, jsonResult } from './shared.js';
+import { errorResult, handle, jsonResult } from './shared.js';
 
 const templateSchema = z
   .object({
@@ -31,6 +31,7 @@ export function registerWriteTools(server: McpServer, client: WacrmClient): void
       description:
         'Send a WhatsApp message to a phone number (E.164, e.g. +14155550123). The contact and conversation are found-or-created automatically. Use type "text" for a free-form message (only valid inside the 24-hour customer-service window), or "template" to send an approved template (required to open a new conversation). Media types (image/video/document/audio) require a media_url. This sends a real message to a real person — confirm the recipient and content with the user before calling.',
       inputSchema: {
+        confirm: z.boolean().describe('Set true only after the user approves the recipient and message content.'),
         to: z.string().describe('Recipient phone number in E.164 format, e.g. +14155550123.'),
         type: z
           .enum(['text', 'template', 'image', 'video', 'document', 'audio'])
@@ -54,7 +55,10 @@ export function registerWriteTools(server: McpServer, client: WacrmClient): void
       },
       annotations: { title: 'Send WhatsApp message', readOnlyHint: false, openWorldHint: true },
     },
-    handle(async (args) => jsonResult(await client.sendMessage(args))),
+    handle(async ({ confirm, ...args }) => {
+      if (!confirm) return errorResult('Confirm the recipient and content with the user before sending.');
+      return jsonResult(await client.sendMessage(args));
+    }),
   );
 
   server.registerTool(

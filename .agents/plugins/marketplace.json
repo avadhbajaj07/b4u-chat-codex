@@ -1,0 +1,12 @@
+{
+  "name": "b4u-workspace",
+  "interface": { "displayName": "b4u.chat Workspace" },
+  "plugins": [
+    {
+      "name": "b4u-chat",
+      "source": { "source": "local", "path": "./plugins/b4u-chat" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

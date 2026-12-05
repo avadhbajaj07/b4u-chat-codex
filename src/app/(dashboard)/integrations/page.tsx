@@ -8,8 +8,7 @@ export const metadata: Metadata = { title: "Integrations" };
 const codexConfig = `[mcp_servers.b4u]
 command = "node"
 args = ["/absolute/path/to/b4u.chat/mcp-server/dist/index.js"]
-env_vars = ["WACRM_BASE_URL", "WACRM_API_KEY"]
-enabled_tools = ["whoami"]
+env_vars = ["WACRM_BASE_URL", "WACRM_API_KEY", "WACRM_ENABLE_WRITES", "WACRM_ENABLE_BROADCASTS"]
 `;
 
 const workspaceIntegrations = [
@@ -38,7 +37,7 @@ export default function IntegrationsPage() {
         <Plug aria-hidden="true" className="mb-4 size-7 text-violet-600 dark:text-violet-300" />
         <h1 className="text-3xl font-semibold tracking-tight">Connect your tools</h1>
         <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-          Connect Google Sheets, manage workspace API keys, or set up an internal Codex MCP pilot.
+          Connect Google Sheets, manage workspace API keys, or connect Codex to your WhatsApp workspace.
         </p>
       </header>
 
@@ -68,15 +67,15 @@ export default function IntegrationsPage() {
           <span className="rounded-xl bg-violet-500/10 p-2.5 text-violet-700 dark:text-violet-300">
             <Terminal aria-hidden="true" className="size-5" />
           </span>
-          <h2 id="codex-mcp" className="text-lg font-semibold">Codex MCP internal pilot</h2>
+          <h2 id="codex-mcp" className="text-lg font-semibold">Codex for WhatsApp</h2>
         </div>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Verify which b4u.chat workspace a key belongs to from Codex. This setup requires a local build of the MCP server from the b4u.chat repository and Node.js 20 or newer.
+          Read incoming messages, reply, submit text templates to Meta, and send approved-template broadcasts from Codex.
         </p>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6">
-          <li>Create a dedicated key in <Link href="/settings?tab=api" className="font-medium text-primary underline">API key settings</Link> and leave all permissions unchecked. A workspace admin or owner can create it.</li>
-          <li>From your local b4u.chat checkout, run <code>npm ci --prefix mcp-server</code> and <code>npm run build --prefix mcp-server</code>.</li>
-          <li>Set <code>WACRM_BASE_URL</code> to your b4u.chat instance URL and <code>WACRM_API_KEY</code> to the key in the environment that launches Codex.</li>
+          <li>Create a dedicated key in <Link href="/settings?tab=api" className="font-medium text-primary underline">API key settings</Link>. A workspace admin or owner can create a separate key for each client and grant the permissions needed for that client.</li>
+          <li>For manual MCP setup with Node.js 20 or newer, run <code>npm ci --prefix mcp-server</code> and <code>npm run build --prefix mcp-server</code>.</li>
+          <li>Set <code>WACRM_BASE_URL</code> to your b4u.chat instance URL and <code>WACRM_API_KEY</code> to the key in the environment that launches Codex. Set <code>WACRM_ENABLE_WRITES</code> and <code>WACRM_ENABLE_BROADCASTS</code> to <code>true</code> to enable those actions.</li>
           <li>Replace the placeholder path and add the configuration to Codex’s <code>config.toml</code>. Run <code>whoami</code> to confirm the workspace and key permissions.</li>
         </ol>
         <pre aria-label="Codex MCP configuration" className="mt-4 overflow-x-auto rounded-xl border bg-muted/60 p-4 text-xs leading-5"><code>{codexConfig}</code></pre>

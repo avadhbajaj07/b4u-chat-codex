@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "b4u-chat",
+  "version": "0.2.0",
+  "description": "Manage your b4u.chat WhatsApp workspace from Codex.",
+  "author": { "name": "b4u.chat", "url": "https://b4u.chat" },
+  "homepage": "https://b4u.chat",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "b4u.chat",
+        "shortDescription": "Read and reply to WhatsApp, create templates, and launch broadcasts.",
+        "developerName": "b4u.chat",
+        "category": "Productivity"
+      }
+    }
+  }
+}
