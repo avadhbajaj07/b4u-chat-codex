@@ -1,0 +1,18 @@
+.b4u-admin { --b4u-purple: #6339bf; --b4u-ink: #211238; max-width: 1100px; }
+.b4u-header { background: linear-gradient(118deg,#28143f 5%,#6134a3 100%); border-radius: 18px; color: #f5ecff; margin: 20px 0 22px; padding: clamp(20px,5vw,44px); }
+.b4u-header h1 { color: #fff; font-size: 2.3rem; font-weight: 650; padding: 0; }
+.b4u-header p { font-size: .95rem; margin: 8px 0 0; }
+.b4u-tabs { display:flex; flex-wrap:wrap; gap: 8px; margin: 0 0 18px; }
+.b4u-tabs a { border:1px solid #dcdcde; border-radius:5px; color: var(--b4u-ink); padding: 8px 13px; text-decoration:none; }
+.b4u-tabs a[aria-current] { background: #eee7ff; border-color: #c7b9e5; color:#3c1b74; font-weight:600; }
+.b4u-cards { display: grid; gap:16px; grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr)); }
+.b4u-card { background:#fff; border:1px solid #e1dae9; border-radius:12px; margin:0 0 15px; overflow:auto; padding:20px; }
+.b4u-card h2 { color:var(--b4u-ink); font-size:1.2rem; margin:0 0 12px; }
+.b4u-card dt { font-weight:600; margin-top:10px; }
+.b4u-card dd { margin:2px 0 0; }
+.b4u-card .button-primary { background:#5f36ad; border-color:#5f36ad; }
+.b4u-inline { display:inline-block; margin: 4px 6px 0 0; }
+.b4u-pill { background:#efe8ff; border-radius:20px; color:#3c1b74; display:inline-block; padding:4px 10px; }
+.b4u-fields { display:grid; gap:12px; max-width:480px; }
+.b4u-fields label { display:grid; gap:4px; }
+.b4u-fields label:has(input[type=checkbox]) { display:block; }

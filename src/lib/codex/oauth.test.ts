@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   allowedRedirect, authorizationIntent, approvalRedirect, exchange, readIntent, registerClient, resource,
 } from './oauth'
-import { codexLoginDestination } from './login-next'
+import { connectionLoginDestination } from './login-next'
 
 const database = vi.hoisted(() => ({ from: vi.fn() }))
 vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => database }))
@@ -56,7 +56,7 @@ describe('Codex browser sign-in', () => {
     const signed = authorizationIntent(params)
     expect(signed).toBeTruthy()
     const destination = '/connect/codex?request=' + signed
-    expect(codexLoginDestination(destination)).toBe(destination)
+    expect(connectionLoginDestination(destination)).toBe(destination)
 
     const pending = readIntent(signed!)
     expect(pending?.state).toBe(state)

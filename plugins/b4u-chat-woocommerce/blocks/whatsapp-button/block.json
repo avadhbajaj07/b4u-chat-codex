@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "b4u-connect/whatsapp-button",
+  "title": "B4U WhatsApp Button",
+  "category": "widgets",
+  "icon": "format-chat",
+  "description": "Let visitors open your WhatsApp conversation.",
+  "textdomain": "b4u-chat-woocommerce",
+  "attributes": {
+    "label": {"type":"string"},
+    "message": {"type":"string"}
+  },
+  "supports": {"html": false},
+  "editorScript": "b4u-connect-block",
+  "style": "b4u-connect-widget"
+}

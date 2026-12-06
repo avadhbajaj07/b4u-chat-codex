@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WhatsAppShareTools } from "@/components/integrations/whatsapp-share-tools";
-import { ArrowUpRight, KeyRound, Plug, Table2, Terminal } from "lucide-react";
+import { ArrowUpRight, KeyRound, Plug, ShoppingCart, Table2, Terminal } from "lucide-react";
 
 export const metadata: Metadata = { title: "Integrations" };
 
 const workspaceIntegrations = [
+  {
+    title: "WooCommerce",
+    description: "Connect a store and track WhatsApp order and checkout events.",
+    href: "/connect/woocommerce",
+    action: "Manage stores",
+    icon: ShoppingCart,
+    color: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  },
   {
     title: "Google Sheets",
     description: "Connect Google Workspace and choose a sheet for your WhatsApp automations.",

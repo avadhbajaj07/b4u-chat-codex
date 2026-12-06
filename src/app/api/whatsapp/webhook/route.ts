@@ -27,6 +27,7 @@ import {
 import { recordOutboundBroadcastMessage } from '@/lib/whatsapp/broadcast-conversation-sync'
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
+import { recordDelivery } from '@/lib/woocommerce/cloud'
 import { syncInboundReply, syncDeliveryFailure } from '@/lib/google/sync'
 
 // The `after()` callback in POST runs within this route's max duration.
@@ -316,6 +317,13 @@ async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
       if (value.statuses) {
         for (const status of value.statuses) {
           await handleStatusUpdate(status)
+          if (value.metadata?.phone_number_id) {
+            try {
+              await recordDelivery(supabaseAdmin(), value.metadata.phone_number_id, status.id, status.status)
+            } catch {
+              console.error('[woocommerce] Delivery update failed')
+            }
+          }
         }
       }
 
@@ -1007,6 +1015,19 @@ async function processMessage(
       message.id
     )
     return
+  }
+
+  const optOutPhone = message.from?.replace(/\D/g, '') ?? ''
+  if (/^[1-9][0-9]{7,14}$/.test(optOutPhone) && /^(?:stop|stop all|unsubscribe)$/i.test(message.text?.body.trim() ?? '')) {
+    const db = supabaseAdmin()
+    const sites = await db.from('woocommerce_connections').select('id').eq('account_id', accountId).is('revoked_at', null).limit(1)
+    if (sites.data?.length) {
+      const { error } = await db.from('woocommerce_opt_outs').upsert(
+        { account_id: accountId, phone: optOutPhone },
+        { onConflict: 'account_id,phone', ignoreDuplicates: true },
+      )
+      if (error) console.error('[woocommerce] Could not record WhatsApp opt-out', error.code)
+    }
   }
 
   if (message.from) {

@@ -1,10 +1,11 @@
 import { createServerClient } from '@supabase/ssr'
-import { codexLoginDestination } from '@/lib/codex/login-next'
+import { connectionLoginDestination } from '@/lib/codex/login-next'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
   // The MCP and domain verification endpoints are independent of browser sessions.
   if (request.nextUrl.pathname.startsWith('/api/codex/') ||
+      (request.nextUrl.pathname === '/api/woocommerce' && request.method !== 'PUT') ||
       request.nextUrl.pathname.startsWith('/.well-known/oauth-') ||
       request.nextUrl.pathname === '/.well-known/openai-apps-challenge') return NextResponse.next()
 
@@ -69,10 +70,10 @@ export async function middleware(request: NextRequest) {
       url.pathname = `/join/${encodeURIComponent(inviteToken)}`
       url.search = ''
     } else {
-      const codexNext = request.nextUrl.pathname === '/login'
-        ? codexLoginDestination(request.nextUrl.searchParams.get('next'))
+      const connectionNext = request.nextUrl.pathname === '/login'
+        ? connectionLoginDestination(request.nextUrl.searchParams.get('next'))
         : null
-      if (codexNext) return withRefreshedCookies(NextResponse.redirect(new URL(codexNext, url.origin)))
+      if (connectionNext) return withRefreshedCookies(NextResponse.redirect(new URL(connectionNext, url.origin)))
       url.pathname = '/dashboard'
       url.search = ''
     }

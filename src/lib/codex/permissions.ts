@@ -8,6 +8,8 @@ export const optionalPermissions = [
   { scope: 'messages:send', label: 'Send WhatsApp replies and approved templates' },
   { scope: 'contacts:write', label: 'Create and update contacts' },
   { scope: 'templates:write', label: 'Submit message templates to Meta' },
+  { scope: 'wordpress:manage', label: 'Enable and pause WordPress automation rules' },
+  { scope: 'wordpress:read', label: 'Read WordPress automation and checkout recovery reports' },
   { scope: 'broadcasts:send', label: 'Launch and track broadcasts' },
 ] as const satisfies ReadonlyArray<{ scope: ApiScope; label: string }>
 
