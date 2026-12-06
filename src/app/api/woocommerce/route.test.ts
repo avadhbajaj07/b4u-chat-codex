@@ -46,6 +46,7 @@ describe('WooCommerce event endpoint', () => {
     const lookup = {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
+      is: vi.fn().mockReturnThis(),
       maybeSingle: async () => ({ data: { id, account_id: 'workspace', site: 'https://store.example/', enabled: false } }),
     }
     mocks.query.mockImplementation((table: string) => table === 'woocommerce_connections' ? lookup : { insert })

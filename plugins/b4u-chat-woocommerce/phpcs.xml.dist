@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<ruleset name="B4U Connect">
+  <description>WordPress Coding Standards for shipped PHP code.</description>
+  <file>.</file>
+  <arg name="extensions" value="php"/>
+  <exclude-pattern>*/vendor/*</exclude-pattern>
+  <exclude-pattern>*/tests/*</exclude-pattern>
+  <rule ref="WordPress"/>
+</ruleset>

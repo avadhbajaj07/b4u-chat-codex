@@ -1,18 +1,27 @@
-# b4u.chat for WooCommerce
+# B4U Connect for WordPress and WooCommerce
 
-Install and activate the ZIP in WordPress, then go to **WooCommerce → b4u.chat → Connect b4u.chat**. Sign in as a b4u.chat workspace administrator and approve the store. Return to WooCommerce and refresh its b4u.chat page.
+This is an in-place upgrade of the original 0.1.0 plugin. Keep the directory name `b4u-chat-woocommerce` and main file when installing over an earlier version. The WordPress plugin can run without WooCommerce or a B4U connection when only the WhatsApp button is needed.
 
-New connections start in **Test mode**. WooCommerce queues opted-in order confirmations, pending online payment reminders, tracking updates, and explicitly requested checkout reminders. Background jobs use WooCommerce's Action Scheduler. An order reminder waits 30 minutes and checks whether the order still needs payment. A checkout reminder waits one hour and is cancelled when an order is placed from that WooCommerce session or the customer removes their reminder preference.
+## Deploying the cloud backend
 
-Test mode logs the events without sending WhatsApp messages. Open **b4u.chat → Integrations → WooCommerce** to see recent results. An owner or administrator can click **Submit starter templates** to send any missing templates to Meta for approval. Enable sending when the WhatsApp number is connected and the templates required for the store are approved.
+Apply the original WooCommerce migration if those tables have not been installed. Then apply the B4U Connect upgrade migration before deploying the Next.js backend. The cloud endpoint remains /api/woocommerce and the workspace connection page remains /connect/woocommerce. An earlier 0.1.0 install can continue to use the same pairing and existing approved templates.
 
-| Event | Approved English (US) template | Category | Sample body |
-| --- | --- | --- | --- |
-| Order placed | `b4u_order_placed` | Utility | We received order {{1}}. Thank you. |
-| Online payment pending | `b4u_payment_due` | Utility | Order {{1}} is awaiting payment. Pay securely at {{2}}. |
-| Shipment tracking | `b4u_order_shipped` | Utility | Order {{1}} is on the way. Track it at {{2}}. |
-| Checkout reminder | `b4u_checkout_abandoned` | Marketing | You asked us to remind you about your cart. Resume checkout at {{1}}. Reply STOP to opt out. |
+## Development
 
-Use numbered body parameters. A tracking extension must save an HTTPS tracking link to a supported order metadata field. Cart restoration includes product IDs, variations, and quantities. Product add-ons or other custom cart item fields may need additional support.
+Use PHP 8.1 or newer, Composer and WordPress 6.5 or newer. Run `composer install` and use the locked dependency versions. Build an upgrade ZIP with `./build-release.sh /tmp/b4u-release b4u-chat-woocommerce`. This package retains the legacy WordPress plugin entry. Build a WordPress.org candidate for fresh installations with `./build-release.sh /tmp/b4u-release b4u-connect`. Its directory title and slug omit restricted trademarks. Install one package per site. The ZIPs contain the plugin files and Composer production dependencies only; the build uses Composer, Python 3, rsync and zip. Keep the libphonenumber and Composer dependency notices. Tests and PHP coding tools are for development.
 
-b4u.chat receives the eligible event, the recipient's number, the order reference when needed, and the payment, checkout, or tracking link when applicable. The WordPress plugin retains recovery links and cart snapshots for up to two days. The b4u.chat event log retains the event key, status, and Meta message ID for deduplication, without the customer's number or payment link. Customers may reply STOP to opt out of WooCommerce messages across their connected b4u.chat workspace.
+The current WooCommerce minimum is 8.9 for the checkout opt-in API. The plugin reads and writes WooCommerce order metadata through WooCommerce CRUD.
+
+## Delivery and attribution
+
+The WordPress queue stores durable site events and rechecks order or cart eligibility immediately before forwarding a delayed event. WordPress cron or a host-managed WP-CLI runner must be operating. B4U Cloud checks opt-outs, template compatibility and stable event IDs before delivery. Requests with an uncertain Meta result are shown for manual review and are not automatically sent twice. Delivery statuses come from the Meta webhook.
+
+Checkout recovery needs a separate opt-in. The signed link can restore standard products and variations into an empty cart. Recovery reporting counts paid online orders after a signed recovery click and only when a matching live reminder was accepted by WhatsApp. Results use the order total and currency and report gross attributed revenue. No revenue is counted for preview messages, unpaid orders, or the old unsigned recovery links.
+
+## Integrations and limits
+
+Form integrations require a field mapping and an explicit opt-in checkbox. Check each version and field mapping in staging before allowing sends. Paid form, booking and subscription add-ons may require the relevant license and installation. Plugins listed as detected with no active adapter do not transmit any data.
+
+WordPress never holds WhatsApp or payment-provider tokens and offers no local billing or wallet. B4U Cloud owns WhatsApp delivery and billing. Its WordPress MCP tools provide reporting and eligible automation switches. A site administrator can separately enable remote catalog and order summaries, draft product creation, and inventory adjustments. Existing B4U Cloud campaigns, Google Sheets integration and Stripe billing remain managed from B4U Cloud. Appointment management and connections for Razorpay or Google Calendar are not included in this build.
+
+See [readme.txt](readme.txt) for installation, privacy and retention details.

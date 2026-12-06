@@ -23,6 +23,8 @@ export const API_SCOPES = [
   'webhooks:manage',
   'templates:read',
   'templates:write',
+  'wordpress:read',
+  'wordpress:manage',
 ] as const;
 
 export type ApiScope = (typeof API_SCOPES)[number];
@@ -37,6 +39,8 @@ export const SCOPE_DESCRIPTIONS: Record<ApiScope, string> = {
   'broadcasts:send': 'Launch broadcast campaigns',
   'webhooks:manage': 'Register and manage outbound event webhooks',
   'templates:read': 'List WhatsApp templates and approval status',
+  'wordpress:manage': 'Enable and pause WordPress automation rules',
+  'wordpress:read': 'Read WordPress automation and recovery reports',
   'templates:write': 'Create WhatsApp templates and submit them for Meta approval',
 };
 
