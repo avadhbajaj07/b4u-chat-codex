@@ -26,6 +26,24 @@ const storeAction = z.discriminatedUnion('mode', [
 const json = (value: Record<string, unknown>, status = 200) =>
   Response.json(value, { status, headers: { 'Cache-Control': 'no-store' } })
 
+const b4uOrigins = ['https://b4u.chat', 'https://www.b4u.chat']
+
+function hasTrustedBrowserOrigin(request: Request) {
+  const origin = request.headers.get('origin')
+  if (!origin) return false
+
+  // Hostinger can give Next.js the internal upstream URL instead of the browser's public URL.
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+  const publicOrigin = configured ? new URL(configured).origin : b4uOrigins[0]
+  if (publicOrigin === origin || (b4uOrigins.includes(publicOrigin) && b4uOrigins.includes(origin))) {
+    return true
+  }
+  if (configured || process.env.NODE_ENV === 'production') return false
+
+  const local = new URL(request.url)
+  return ['localhost', '127.0.0.1', '[::1]'].includes(local.hostname) && local.origin === origin
+}
+
 function storeSecret(request: Request) {
   const secret = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get('authorization') ?? '')?.[1]
   return secret ? createHash('sha256').update(secret).digest('hex') : null
@@ -217,9 +235,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const url = new URL(request.url)
-  if (request.headers.get('origin') !== url.origin) return json({ error: 'invalid_origin' }, 403)
   try {
+    if (!hasTrustedBrowserOrigin(request)) return json({ error: 'invalid_origin' }, 403)
     const ctx = await requireRole('admin')
     const parsed = z.object({ id: idSchema, action: z.enum(['approve', 'enable', 'pause', 'disconnect', 'templates']) })
       .safeParse(await request.json().catch(() => null))

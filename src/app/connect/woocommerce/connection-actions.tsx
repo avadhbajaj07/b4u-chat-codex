@@ -3,6 +3,14 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+function connectionError(status: number, code?: string) {
+  if (code === 'invalid_origin') return 'Open the approval link again from WordPress on the B4U Cloud website.'
+  if (status === 401) return 'Sign in to B4U Cloud and reopen the connection from WordPress.'
+  if (status === 403) return 'A workspace administrator can update this connection.'
+  if (status === 404) return 'This request has expired or was already used. Check Stores or reopen the connection from WordPress.'
+  return 'B4U Cloud could not update this connection. Try again in a moment.'
+}
+
 export function ConnectionActions({ id, pending, enabled, canSend, offerTemplates }: {
   id: string; pending?: boolean; enabled?: boolean; canSend?: boolean; offerTemplates?: boolean
 }) {
@@ -22,14 +30,16 @@ export function ConnectionActions({ id, pending, enabled, canSend, offerTemplate
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, action }),
       })
+      const result = await response.json().catch(() => null)
+      if (!response.ok) {
+        setError(action === 'templates' && Array.isArray(result?.failures) && result.failures.length
+          ? 'Submission failed for ' + result.failures.join(', ')
+          : connectionError(response.status, result?.error))
+        return
+      }
       if (action === 'templates') {
-        const result = await response.json()
-        if (!response.ok) {
-          setError(result.failures?.length ? 'Submission failed for ' + result.failures.join(', ') : 'Could not submit templates.')
-        } else {
-          setNotice('Missing templates submitted. Check their approval status below.')
-        }
-      } else if (!response.ok) throw new Error()
+        setNotice('Missing templates submitted. Check their approval status below.')
+      }
       if (pending) router.replace('/connect/woocommerce')
       router.refresh()
     } catch {

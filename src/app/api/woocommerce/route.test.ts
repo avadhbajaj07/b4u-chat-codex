@@ -1,12 +1,18 @@
 import { createHash } from 'node:crypto'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { POST } from './route'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ForbiddenError } from '@/lib/auth/account'
+import { POST, PUT } from './route'
 
 const mocks = vi.hoisted(() => ({
   query: vi.fn(),
+  requireRole: vi.fn(),
   send: vi.fn(),
 }))
 
+vi.mock('@/lib/auth/account', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/auth/account')>(),
+  requireRole: mocks.requireRole,
+}))
 vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({ from: mocks.query }) }))
 vi.mock('@/lib/whatsapp/meta-api', () => ({ sendTemplateMessage: mocks.send }))
 
@@ -66,5 +72,63 @@ describe('WooCommerce event endpoint', () => {
     expect(response.status).toBe(401)
     expect(mocks.query).not.toHaveBeenCalled()
     expect(mocks.send).not.toHaveBeenCalled()
+  })
+})
+
+describe('WooCommerce workspace approval', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', '')
+  })
+  afterEach(() => vi.unstubAllEnvs())
+
+  function approve(origin?: string) {
+    return PUT(new Request('http://127.0.0.1:3000/api/woocommerce', {
+      method: 'PUT',
+      headers: {
+        'content-type': 'application/json',
+        ...(origin ? { origin } : {}),
+      },
+      body: JSON.stringify({ id, action: 'approve' }),
+    }))
+  }
+
+  it.each(['https://b4u.chat', 'https://www.b4u.chat', 'https://staging.example'])(
+    'approves a store when the public site is %s and Next.js receives an internal URL',
+    async origin => {
+      if (origin === 'https://staging.example') vi.stubEnv('NEXT_PUBLIC_SITE_URL', origin + '/')
+      mocks.requireRole.mockResolvedValue({ accountId: 'workspace' })
+      const update = {
+        update: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        is: vi.fn().mockReturnThis(),
+        gt: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        maybeSingle: async () => ({ data: { id } }),
+      }
+      mocks.query.mockReturnValue(update)
+
+      const response = await approve(origin)
+      expect(response.status).toBe(200)
+      expect(mocks.requireRole).toHaveBeenCalledWith('admin')
+      expect(update.update).toHaveBeenCalledWith({ account_id: 'workspace' })
+      expect(update.is).toHaveBeenCalledWith('account_id', null)
+      expect(update.gt).toHaveBeenCalledWith('expires_at', expect.any(String))
+    },
+  )
+
+  it.each(['https://store.example', undefined])('rejects an untrusted or missing origin %s', async origin => {
+    const response = await approve(origin)
+    expect(response.status).toBe(403)
+    expect(await response.json()).toEqual({ error: 'invalid_origin' })
+    expect(mocks.requireRole).not.toHaveBeenCalled()
+    expect(mocks.query).not.toHaveBeenCalled()
+  })
+
+  it('keeps the administrator permission check for a trusted origin', async () => {
+    mocks.requireRole.mockRejectedValue(new ForbiddenError())
+    const response = await approve('https://b4u.chat')
+    expect(response.status).toBe(403)
+    expect(mocks.query).not.toHaveBeenCalled()
   })
 })
