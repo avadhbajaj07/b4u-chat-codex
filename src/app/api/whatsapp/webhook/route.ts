@@ -1009,6 +1009,15 @@ async function processMessage(
     return
   }
 
+  const optOutPhone = message.from?.replace(/\D/g, '') ?? ''
+  if (/^[1-9][0-9]{7,14}$/.test(optOutPhone) && /^stop$/i.test(message.text?.body.trim() ?? '')) {
+    const { error } = await supabaseAdmin().from('woocommerce_opt_outs').upsert(
+      { account_id: accountId, phone: optOutPhone },
+      { onConflict: 'account_id,phone', ignoreDuplicates: true },
+    )
+    if (error) console.error('[woocommerce] Could not record WhatsApp opt-out', error.code)
+  }
+
   if (message.from) {
     try {
       await syncInboundReply(
